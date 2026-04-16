@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Cosmic TV Player - Experiência Imersiva</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at center, #0a0a2a 0%, #000000 100%);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Efeito de estrelas animadas */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 60px 80px, #fff, rgba(0,0,0,0)),
+        radial-gradient(3px 3px at 150px 120px, #fff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 300px 250px, #fff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 450px 400px, #fff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 600px 550px, #fff, rgba(0,0,0,0)),
+        radial-gradient(3px 3px at 800px 700px, #fff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 1000px 850px, #fff, rgba(0,0,0,0));
+      background-repeat: no-repeat;
+      background-size: 200px 200px;
+      opacity: 0.6;
+      animation: starsMove 60s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes starsMove {
+      0% {
+        transform: translateY(0px);
+      }
+      100% {
+        transform: translateY(-200px);
+      }
+    }
+
+    /* Nebulosa animada */
+    body::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 40%, rgba(88, 28, 135, 0.2) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(59, 130, 246, 0.15) 0%, transparent 50%);
+      pointer-events: none;
+      animation: nebulaPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes nebulaPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    #player-container {
+      flex: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(10,10,30,0.9) 100%);
+      position: relative;
+      margin: 20px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 2px rgba(255,255,255,0.05), 0 0 0 4px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    #player-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      animation: scan 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease;
+    }
+
+    video:focus {
+      outline: none;
+    }
+
+    #playlist {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(20,20,40,0.95) 0%, rgba(10,10,20,0.98) 100%);
+      backdrop-filter: blur(10px);
+      overflow-y: auto;
+      padding: 20px 15px;
+      margin: 20px 20px 20px 0;
+      border-radius: 20px;
+      box-shadow: -5px 0 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      border-left: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Scrollbar estilizada */
+    #playlist::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #playlist::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+    }
+
+    #playlist::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+    }
+
+    #playlist::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    .item {
+      padding: 15px 20px;
+      margin-bottom: 12px;
+      background: rgba(30,30,50,0.6);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      backdrop-filter: blur(5px);
+    }
+
+    .item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .item:hover::before {
+      left: 100%;
+    }
+
+    .item:hover {
+      transform: translateX(5px) scale(1.02);
+      background: linear-gradient(135deg, rgba(102,126,234,0.3) 0%, rgba(118,75,162,0.3) 100%);
+      border-color: rgba(102,126,234,0.5);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .active {
+      background: linear-gradient(135deg, rgba(102,126,234,0.5) 0%, rgba(118,75,162,0.5) 100%);
+      border-left: 4px solid #667eea;
+      border-right: 1px solid rgba(102,126,234,0.5);
+      box-shadow: 0 5px 20px rgba(102,126,234,0.3);
+      transform: translateX(5px);
+    }
+
+    .active::after {
+      content: '▶';
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #667eea;
+      font-size: 14px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+      50% { opacity: 0.6; transform: translateY(-50%) scale(1.1); }
+    }
+
+    /* Indicador de carregamento */
+    .loading-indicator {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: none;
+      z-index: 10;
+    }
+
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Controles customizados para TV */
+    .tv-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      padding: 8px 15px;
+      border-radius: 30px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      pointer-events: none;
+      z-index: 5;
+      font-family: monospace;
+      letter-spacing: 1px;
+    }
+
+    /* Efeito de foco para navegação por teclado (Android TV) */
+    .item:focus-visible {
+      outline: 3px solid #667eea;
+      outline-offset: 2px;
+      transform: scale(1.03);
+    }
+
+    /* Título da playlist */
+    .playlist-header {
+      padding: 0 10px 15px 10px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid rgba(102,126,234,0.3);
+      font-size: 20px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 2px;
+    }
+
+    /* Indicador de tempo */
+    .time-indicator {
+      position: absolute;
+      bottom: 10px;
+      right: 20px;
+      background: rgba(0,0,0,0.6);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: monospace;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      
+      #player-container {
+        margin: 10px;
+        flex: 2;
+      }
+      
+      #playlist {
+        margin: 0 10px 10px 10px;
+        flex: 1;
+        max-height: 300px;
+      }
+      
+      .item {
+        padding: 10px 15px;
+      }
+    }
+
+    /* Animação de glow para o vídeo ativo */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(102,126,234,0.3); }
+      50% { box-shadow: 0 0 40px rgba(102,126,234,0.6); }
+    }
+    
+    video:active {
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="player-container">
+    <video id="videoPlayer" controls autoplay></video>
+    <div class="loading-indicator" id="loadingIndicator"></div>
+    <div class="tv-controls">
+      ▲/▼/◀/▶ Navegar | ENTER Selecionar | Próximo automático
+    </div>
+    <div class="time-indicator" id="timeIndicator">--:-- / --:--</div>
+  </div>
+  
+  <div id="playlist">
+    <div class="playlist-header">
+      ✨ PLAYLIST CÓSMICA ✨
+    </div>
+  </div>
+
+  <script>
+    // Lista de vídeos expandida com mais opções profissionais
+    const videos = [
+      { 
+        title: "🌌 Vídeo Espacial 1", 
+        src: "https://www.w3schools.com/html/mov_bbb.mp4",
+        description: "Big Buck Bunny - Experiência 4K"
+      },
+      { 
+        title: "🎬 Vídeo Demo 2", 
+        src: "https://www.w3schools.com/html/movie.mp4",
+        description: "Filme Demo - Qualidade HD"
+      },
+      { 
+        title: "🎨 Vídeo Artístico 3", 
+        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        description: "Cores vibrantes e ação"
+      },
+      { 
+        title: "🌊 Natureza 4K", 
+        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFunflies.mp4",
+        description: "Paisagens incríveis"
+      },
+      { 
+        title: "🚀 Viagem Espacial", 
+        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        description: "Exploração cósmica"
+      }
+    ];
+
+    const player = document.getElementById("videoPlayer");
+    const playlistDiv = document.getElementById("playlist");
+    const loadingIndicator = document.getElementById("loadingIndicator");
+    const timeIndicator = document.getElementById("timeIndicator");
+
+    let currentIndex = 0;
+    let isPlaying = true;
+    let isLoading = false;
+
+    // Função para formatar tempo (segundos para MM:SS)
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "--:--";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Atualizar indicador de tempo
+    function updateTimeIndicator() {
+      const currentTime = formatTime(player.currentTime);
+      const duration = formatTime(player.duration);
+      timeIndicator.textContent = `${currentTime} / ${duration}`;
+    }
+
+    // Mostrar/Esconder loading
+    function showLoading() {
+      isLoading = true;
+      loadingIndicator.style.display = "block";
+    }
+
+    function hideLoading() {
+      isLoading = false;
+      loadingIndicator.style.display = "none";
+    }
+
+    // Carregar vídeo com tratamento de erros
+    function loadVideo(index) {
+      if (isLoading) return;
+      
+      showLoading();
+      currentIndex = index;
+      
+      const videoData = videos[currentIndex];
+      player.src = videoData.src;
+      
+      // Limpar time indicator até carregar
+      timeIndicator.textContent = "--:-- / --:--";
+      
+      // Evento de carregamento bem-sucedido
+      player.addEventListener('loadeddata', function onLoaded() {
+        hideLoading();
+        player.play().catch(e => {
+          console.warn("Auto-play bloqueado:", e);
+          hideLoading();
+        });
+        updateUI();
+        player.removeEventListener('loadeddata', onLoaded);
+      });
+      
+      // Evento de erro
+      player.addEventListener('error', function onError() {
+        hideLoading();
+        console.error("Erro ao carregar vídeo");
+        timeIndicator.textContent = "Erro ao carregar";
+        player.removeEventListener('error', onError);
+      });
+      
+      // Evento de tempo para atualizar indicador
+      player.removeEventListener('timeupdate', updateTimeIndicator);
+      player.addEventListener('timeupdate', updateTimeIndicator);
+      
+      // Quando os metadados são carregados, atualiza duração
+      player.addEventListener('loadedmetadata', function() {
+        updateTimeIndicator();
+      });
+      
+      updateUI();
+    }
+
+    // Atualizar interface da playlist
+    function updateUI() {
+      document.querySelectorAll(".item").forEach((el, i) => {
+        if (i === currentIndex) {
+          el.classList.add("active");
+          // Scroll para o item ativo
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          el.classList.remove("active");
+        }
+      });
+    }
+
+    // Renderizar playlist com animações e descrições
+    function renderPlaylist() {
+      playlistDiv.innerHTML = '<div class="playlist-header">✨ PLAYLIST CÓSMICA ✨</div>';
+      
+      videos.forEach((video, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.setAttribute("tabindex", "0");
+        div.setAttribute("role", "button");
+        div.setAttribute("aria-label", `Vídeo: ${video.title}`);
+        
+        // Título principal
+        const titleSpan = document.createElement("div");
+        titleSpan.style.fontWeight = "bold";
+        titleSpan.style.marginBottom = "5px";
+        titleSpan.style.fontSize = "16px";
+        titleSpan.innerText = video.title;
+        
+        // Descrição
+        const descSpan = document.createElement("div");
+        descSpan.style.fontSize = "11px";
+        descSpan.style.opacity = "0.7";
+        descSpan.style.color = "#aaa";
+        descSpan.innerText = video.description || "Clique para assistir";
+        
+        div.appendChild(titleSpan);
+        div.appendChild(descSpan);
+        
+        div.onclick = () => {
+          if (currentIndex !== index) {
+            loadVideo(index);
+          }
+        };
+        
+        // Suporte a teclado (Android TV)
+        div.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Space') {
+            e.preventDefault();
+            if (currentIndex !== index) {
+              loadVideo(index);
+            }
+          }
+        };
+        
+        playlistDiv.appendChild(div);
+      });
+    }
+
+    // Navegação por teclado para Android TV (setas)
+    function handleKeyboardNavigation(e) {
+      const items = document.querySelectorAll(".item");
+      const currentActiveIndex = Array.from(items).findIndex(
+        item => item.classList.contains('active')
+      );
+      
+      switch(e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          if (currentActiveIndex < items.length - 1) {
+            items[currentActiveIndex + 1].focus();
+            items[currentActiveIndex + 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          if (currentActiveIndex > 0) {
+            items[currentActiveIndex - 1].focus();
+            items[currentActiveIndex - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          // Retroceder 10 segundos no vídeo
+          if (player.currentTime > 0) {
+            player.currentTime = Math.max(0, player.currentTime - 10);
+          }
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          // Avançar 10 segundos no vídeo
+          if (player.duration && player.currentTime < player.duration) {
+            player.currentTime = Math.min(player.duration, player.currentTime + 10);
+          }
+          break;
+        case ' ':
+        case 'Space':
+          e.preventDefault();
+          if (player.paused) {
+            player.play();
+          } else {
+            player.pause();
+          }
+          break;
+      }
+    }
+
+    // Quando o vídeo termina, vai para o próximo
+    player.addEventListener("ended", () => {
+      let next = (currentIndex + 1) % videos.length;
+      loadVideo(next);
+    });
+
+    // Controle de play/pause com tecla espaço
+    player.addEventListener("click", () => {
+      if (player.paused) {
+        player.play();
+      } else {
+        player.pause();
+      }
+    });
+
+    // Gerenciar estado de carregamento durante buffering
+    player.addEventListener("waiting", () => {
+      showLoading();
+    });
+    
+    player.addEventListener("canplay", () => {
+      hideLoading();
+    });
+    
+    player.addEventListener("playing", () => {
+      hideLoading();
+    });
+
+    // Adicionar listener para teclado global
+    document.addEventListener('keydown', handleKeyboardNavigation);
+    
+    // Salvar progresso no localStorage (opcional)
+    function saveProgress() {
+      if (player.currentTime && player.duration) {
+        const progress = {
+          index: currentIndex,
+          time: player.currentTime,
+          timestamp: Date.now()
+        };
+        localStorage.setItem('videoProgress', JSON.stringify(progress));
+      }
+    }
+    
+    // Carregar progresso salvo
+    function loadProgress() {
+      const saved = localStorage.getItem('videoProgress');
+      if (saved) {
+        try {
+          const progress = JSON.parse(saved);
+          // Verificar se o progresso é recente (menos de 24 horas)
+          if (Date.now() - progress.timestamp < 24 * 60 * 60 * 1000) {
+            if (progress.index < videos.length) {
+              currentIndex = progress.index;
+              loadVideo(currentIndex);
+              player.addEventListener('loadedmetadata', function onMeta() {
+                if (progress.time < player.duration - 5) {
+                  player.currentTime = progress.time;
+                }
+                player.removeEventListener('loadedmetadata', onMeta);
+              });
+            }
+          }
+        } catch(e) {}
+      }
+    }
+    
+    // Salvar progresso a cada 10 segundos
+    setInterval(() => {
+      if (!player.paused && player.currentTime > 0) {
+        saveProgress();
+      }
+    }, 10000);
+    
+    // Inicialização com efeito de fade
+    function init() {
+      renderPlaylist();
+      
+      // Tentar carregar progresso salvo
+      const savedProgress = localStorage.getItem('videoProgress');
+      if (savedProgress) {
+        loadProgress();
+      } else {
+        loadVideo(0);
+      }
+      
+      // Adicionar classe de foco para navegação
+      setTimeout(() => {
+        const firstItem = document.querySelector(".item");
+        if (firstItem) {
+          firstItem.setAttribute('tabindex', '0');
+        }
+      }, 100);
+      
+      // Configurar eventos de visibilidade (pausar quando tab inativa)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (!player.paused) {
+            player.pause();
+          }
+        }
+      });
+      
+      // Efeito de brilho no player quando em foco
+      player.addEventListener('mouseenter', () => {
+        player.style.transform = 'scale(1.01)';
+      });
+      
+      player.addEventListener('mouseleave', () => {
+        player.style.transform = 'scale(1)';
+      });
+    }
+    
+    // Iniciar aplicação
+    init();
+    
+    // Cleanup opcional para evitar memory leaks
+    window.addEventListener('beforeunload', () => {
+      saveProgress();
+    });
+  </script>
+</body>
+</html>
